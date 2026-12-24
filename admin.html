@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glam Haven | Admin Panel</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #11100e;
+            color: #f5e6c8;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 245px;
+            background: #181612;
+            border-right: 1px solid #806b42;
+            padding: 28px 18px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .brand {
+            color: #d6b56d;
+            font-size: 23px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #a99b83;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            color: #8c806c;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .nav-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 14px;
+            margin-bottom: 8px;
+            background: transparent;
+            color: #c7bda9;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-button:hover,
+        .nav-button.active {
+            background: #302719;
+            color: #e2c27d;
+            border-color: #806b42;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            width: calc(100% - 36px);
+            background: #33221e;
+            color: #e7b7a9;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #403728;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            color: #d6b56d;
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #a99b83;
+            margin-top: 7px;
+            font-size: 13px;
+        }
+
+        .admin-label {
+            border: 1px solid #806b42;
+            color: #d6b56d;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* OVERVIEW CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #1d1a15;
+            border: 1px solid #5f4e32;
+            border-radius: 10px;
+            padding: 23px;
+        }
+
+        .stat-card p {
+            color: #b9ad9c;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            color: #d6b56d;
+            font-size: 30px;
+            margin-top: 14px;
+        }
+
+        .stat-icon {
+            color: #d6b56d;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        /* CONTENT PANELS */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .panel {
+            background: #1d1a15;
+            border: 1px solid #5f4e32;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            color: #d6b56d;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        input,
+        textarea,
+        select {
+            display: block;
+            width: 100%;
+            margin: 10px 0 20px;
+            padding: 13px;
+            background: #29251e;
+            border: 1px solid #5b503f;
+            border-radius: 5px;
+            color: white;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+        }
+
+        label {
+            color: #d6b56d;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #c5a15b;
+            color: #111;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: .85;
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .service {
+            padding: 18px 0;
+            border-bottom: 1px solid #403728;
+        }
+
+        .service h3 {
+            color: #d6b56d;
+            margin-bottom: 8px;
+        }
+
+        .service p {
+            color: #c7bda9;
+            margin: 7px 0;
+            line-height: 1.5;
+        }
+
+        .service img {
+            display: block;
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 7px;
+            margin: 12px 0;
+            border: 1px solid #806b42;
+        }
+
+        .service-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .remove-button,
+        .cancel-button {
+            background: #8f3934;
+            color: white;
+        }
+
+        .restore-button {
+            background: #c5a15b;
+            color: #111;
+        }
+
+        .image-button {
+            background: #405b75;
+            color: white;
+        }
+
+        .service-status {
+            display: inline-block;
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .active-status {
+            background: #246b43;
+            color: white;
+        }
+
+        .inactive-status {
+            background: #8c3030;
+            color: white;
+        }
+
+        /* APPOINTMENTS */
+        .appointment {
+            padding: 20px 0;
+            border-bottom: 1px solid #403728;
+        }
+
+        .appointment h3 {
+            color: #d6b56d;
+            margin-bottom: 10px;
+        }
+
+        .appointment p {
+            color: #c7bda9;
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .status-pending {
+            background: #806b42;
+            color: white;
+        }
+
+        .status-confirmed {
+            background: #246b43;
+            color: white;
+        }
+
+        .status-cancelled {
+            background: #8c3030;
+            color: white;
+        }
+
+        .status-completed {
+            background: #405b75;
+            color: white;
+        }
+
+        #message,
+        #galleryMessage {
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .form-note {
+            color: #a99b83;
+            font-size: 12px;
+            margin: -10px 0 18px;
+            line-height: 1.5;
+        }
+
+        /* GALLERY PREVIEW */
+        .gallery-preview {
+            display: none;
+            width: 100%;
+            max-width: 280px;
+            height: 220px;
+            object-fit: cover;
+            border: 1px solid #806b42;
+            border-radius: 8px;
+            margin: 12px 0 20px;
+            background: #000;
+        }
+
+        /* GALLERY GRID */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .gallery-item {
+            background: #29251e;
+            border: 1px solid #5f4e32;
+            border-radius: 9px;
+            overflow: hidden;
+            padding-bottom: 15px;
+        }
+
+        .gallery-item img,
+        .gallery-item video {
+            display: block;
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .gallery-item h3 {
+            color: #d6b56d;
+            font-size: 15px;
+            padding: 12px 12px 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .gallery-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 12px 0;
+        }
+
+        .gallery-actions button {
+            font-size: 12px;
+            padding: 9px 12px;
+        }
+
+        .gallery-delete-button {
+            background: #8f3934;
+            color: white;
+        }
+
+        .gallery-edit-button {
+            background: #405b75;
+            color: white;
+        }
+
+        .gallery-empty {
+            color: #a99b83;
+            padding: 15px 0;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid #806b42;
+            }
+
+            .subtitle {
+                margin-bottom: 20px;
+            }
+
+            .nav-title {
+                margin-top: 15px;
+            }
+
+            .logout {
+                position: static;
+                width: 100%;
+                margin-top: 12px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h2 class="brand">GLAM HAVEN</h2>
+        <p class="subtitle">Salon Management System</p>
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <button class="nav-button active" data-section="overview">
+            ◈ Dashboard
+        </button>
+
+        <button class="nav-button" data-section="appointments">
+            ◷ Appointments
+        </button>
+
+        <button class="nav-button" data-section="services">
+            ✧ Salon Services
+        </button>
+
+        <button class="nav-button" data-section="gallery">
+            ▧ Gallery Management
+        </button>
+
+        <button class="nav-button logout" id="logoutButton">
+            Log Out
+        </button>
+
+    </aside>
+
+    <main class="main" id="dashboardContent" hidden>
+
+        <div class="topbar">
+            <div>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+                <p>Welcome to your Glam Haven administration panel.</p>
+            </div>
+
+            <span class="admin-label">ADMINISTRATOR</span>
+        </div>
+
+        <!-- DASHBOARD OVERVIEW -->
+        <section class="content-section active" id="overview">
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">◷</div>
+                    <p>Total Bookings</p>
+                    <h2 id="totalBookings">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">◌</div>
+                    <p>Pending Bookings</p>
+                    <h2 id="pendingBookings">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✓</div>
+                    <p>Confirmed Bookings</p>
+                    <h2 id="confirmedBookings">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✧</div>
+                    <p>Salon Services</p>
+                    <h2 id="totalServices">0</h2>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h2>Welcome to Glam Haven</h2>
+                <p style="color:#b9ad9c; line-height:1.8;">
+                    Manage customer appointments, monitor booking requests
+                    and maintain your salon services from one place.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section class="content-section" id="appointments">
+
+            <div class="panel">
+                <h2>Customer Appointments</h2>
+
+                <button type="button" id="refreshAppointments">
+                    Refresh Appointments
+                </button>
+
+                <div id="appointmentsList" style="margin-top:20px;">
+                    Loading appointments...
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SERVICES -->
+        <section class="content-section" id="services">
+
+            <div class="panel">
+                <h2>Add a Salon Service</h2>
+
+                <form id="serviceForm">
+
+                    <label for="serviceName">Hairstyle name</label>
+                    <input
+                        id="serviceName"
+                        type="text"
+                        required
+                        maxlength="150"
+                    >
+
+                    <label for="serviceCategory">Service category</label>
+                    <select id="serviceCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="Crochet Braids">Crochet Braids</option>
+                        <option value="Feed-In Braids">Feed-In Braids</option>
+                        <option value="Kids 12 and Under">Kids 12 and Under</option>
+                        <option value="Knotless / Box Braids">Knotless / Box Braids</option>
+                        <option value="Knotless Goddess Braids">Knotless Goddess Braids</option>
+                        <option value="Loc Extensions">Loc Extensions</option>
+                        <option value="Natural Hair">Natural Hair</option>
+                        <option value="Sew-In Extensions">Sew-In Extensions</option>
+                        <option value="Take-Down / Wash Services">Take-Down / Wash Services</option>
+                        <option value="Installations">Installations</option>
+                    </select>
+
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        rows="3"
+                        maxlength="1000"
+                    ></textarea>
+
+                    <label for="duration">Duration (minutes)</label>
+                    <input
+                        id="duration"
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                    >
+
+                    <label for="serviceImage">Hairstyle photo</label>
+                    <input
+                        id="serviceImage"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+
+                    <p class="form-note">
+                        Accepted formats: JPG, PNG and WebP. Maximum file size: 5 MB.
+                        You can also add a photo later.
+                    </p>
+
+                    <button type="submit" id="saveServiceButton">
+                        Save Service
+                    </button>
+
+                </form>
+
+                <p id="message" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="panel">
+                <h2>Salon Services</h2>
+                <div id="servicesList">Loading services...</div>
+            </div>
+
+        </section>
+
+        <!-- GALLERY MANAGEMENT -->
+        <section class="content-section" id="gallery">
+
+            <div class="panel">
+
+                <h2 id="galleryFormTitle">Add a Gallery Photo or Video</h2>
+
+                <form id="galleryForm">
+
+                    <label for="galleryTitle">
+                        Hairstyle name / Caption
+                    </label>
+
+                    <input
+                        type="text"
+                        id="galleryTitle"
+                        maxlength="150"
+                        placeholder="e.g. Knotless Braids"
+                        required
+                    >
+
+                    <label for="galleryImage">
+                        Select hairstyle photo or video
+                    </label>
+
+                    <input
+                        type="file"
+                        id="galleryImage"
+                        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                        required
+                    >
+
+                    <img
+                        id="galleryPreview"
+                        class="gallery-preview"
+                        alt="Gallery image preview"
+                    >
+
+                    <video
+                        id="galleryVideoPreview"
+                        class="gallery-preview"
+                        controls
+                        playsinline
+                        preload="metadata"
+                    ></video>
+
+                    <p class="form-note">
+                        Photos: JPG, PNG or WebP (maximum 5 MB).<br>
+                        Videos: MP4 or WebM (maximum 50 MB).
+                    </p>
+
+                    <button type="submit" id="saveGalleryButton">
+                        Upload Gallery Media
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelGalleryEdit"
+                        hidden
+                        style="background:#405b75;color:white;margin-left:8px;"
+                    >
+                        Cancel Edit
+                    </button>
+
+                    <p
+                        id="galleryMessage"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Gallery Photos and Videos</h2>
+
+                <p class="form-note">
+                    Manage the photos and videos displayed on your public website.
+                </p>
+
+                <div id="galleryList" class="gallery-grid">
+                    Loading gallery media...
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script type="module" src="admin.js"></script>
+
+</body>
+</html>

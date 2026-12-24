@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Glam Haven | Braiding Salon</title>
+    <meta name="description" content="Discover beautiful hairstyles and book your next appointment at Glam Haven Braiding Salon.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* HERO IMAGE */
+
+        .hero-visual .image-frame {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 430px;
+            min-height: 430px;
+            border-radius: 18px;
+            aspect-ratio: 4 / 5;
+        }
+
+        .hero-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+        }
+
+        /* SERVICE CATEGORIES */
+
+        .service-category {
+            grid-column: 1 / -1;
+            border: 1px solid rgba(216, 183, 126, 0.3);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .service-category-title {
+            list-style: none;
+            cursor: pointer;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: #d8b77e;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+        }
+
+        .service-category-title::-webkit-details-marker {
+            display: none;
+        }
+
+        .service-category-title::after {
+            content: "+";
+            font-family: Arial, sans-serif;
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+
+        .service-category[open] .service-category-title::after {
+            content: "−";
+        }
+
+        .service-category-count {
+            color: #b9b1a5;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .service-category-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            padding: 0 18px 20px;
+        }
+
+        .service-card h3 {
+            font-size: 1.2rem;
+        }
+
+        .service-card p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .service-image-wrapper {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #211d18;
+        }
+
+        .service-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .service-image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d8b77e;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        /* GALLERY */
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #211d18;
+            border: 1px solid rgba(216, 183, 126, 0.2);
+            cursor: pointer;
+        }
+
+        .gallery-item img,
+        .gallery-item video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img,
+        .gallery-item:hover video {
+            transform: scale(1.05);
+        }
+
+        .gallery-video-label {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            padding: 6px 11px;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #d8b77e;
+            color: #d8b77e;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+
+        .gallery-caption {
+            padding: 14px;
+            color: #d8b77e;
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+        }
+
+        .gallery-loading,
+        .gallery-empty,
+        .gallery-error {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #b9b1a5;
+            padding: 30px 15px;
+        }
+
+        /* GALLERY LIGHTBOX */
+
+        .gallery-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.95);
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .gallery-lightbox.active {
+            display: flex;
+        }
+
+        .gallery-lightbox-content {
+            position: relative;
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .gallery-lightbox img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+            margin: auto;
+        }
+
+        .gallery-lightbox video {
+            max-width: 100%;
+            max-height: 80vh;
+            width: auto;
+            border-radius: 10px;
+            display: block;
+            margin: auto;
+            background: #000;
+        }
+
+        .gallery-lightbox-caption {
+            color: #d8b77e;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .gallery-lightbox-close {
+            position: absolute;
+            top: -45px;
+            right: 0;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 38px;
+            cursor: pointer;
+            line-height: 1;
+            z-index: 4;
+        }
+
+        .gallery-lightbox-close:hover {
+            color: #d8b77e;
+        }
+
+        .gallery-lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            height: 45px;
+            border: 1px solid #d4af37;
+            border-radius: 50%;
+            background: rgba(17, 17, 17, 0.85);
+            color: #d4af37;
+            font-size: 25px;
+            cursor: pointer;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-lightbox-prev {
+            left: 15px;
+        }
+
+        .gallery-lightbox-next {
+            right: 15px;
+        }
+
+        .gallery-lightbox-nav:hover {
+            background: #d4af37;
+            color: #111;
+        }
+
+        .gallery-lightbox-nav:focus-visible,
+        .gallery-lightbox-close:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 4px;
+        }
+
+        /* GOOGLE MAP */
+
+        .salon-map {
+            width: 100%;
+            margin-top: 35px;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid rgba(216, 183, 126, 0.35);
+        }
+
+        .salon-map iframe {
+            display: block;
+            width: 100%;
+            height: 400px;
+            border: 0;
+        }
+
+        .contact-grid a {
+            color: #d8b77e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-grid a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 768px) {
+            .hero-visual .image-frame {
+                height: 350px;
+                min-height: 350px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .service-category-title {
+                padding: 16px;
+                font-size: 1.1rem;
+            }
+
+            .service-category-content {
+                grid-template-columns: 1fr;
+                padding: 0 12px 15px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-item img,
+            .gallery-item video {
+                height: 280px;
+            }
+
+            .gallery-lightbox {
+                padding: 15px;
+            }
+
+            .gallery-lightbox img,
+            .gallery-lightbox video {
+                max-height: 75vh;
+            }
+
+            .gallery-lightbox-close {
+                top: -40px;
+                font-size: 34px;
+            }
+
+            .gallery-lightbox-nav {
+                width: 38px;
+                height: 38px;
+                font-size: 22px;
+            }
+
+            .gallery-lightbox-prev {
+                left: 8px;
+            }
+
+            .gallery-lightbox-next {
+                right: 8px;
+            }
+
+            .salon-map iframe {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header class="header">
+        <div class="container navbar">
+            <a href="#home" class="logo">
+                GLAM <span>HAVEN</span>
+                <small>BRAIDING SALON</small>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu">
+                ☰
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#services">Services</a>
+                <a href="#gallery">Gallery</a>
+                <a href="#contact">Contact</a>
+                <a href="#booking" class="nav-button">Book Appointment</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <div>
+                <p class="eyebrow">WELCOME TO GLAM HAVEN</p>
+
+                <h1>
+                    Beauty Begins With
+                    <span>Beautiful Braids.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Experience beautiful hairstyles, professional care
+                    and a touch of elegance.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#booking" class="primary-button">Book Appointment</a>
+                    <a href="#services" class="secondary-button">Explore Services</a>
+                </div>
+
+                <p class="hero-note">
+                    <span class="gold-dot"></span>
+                    Beauty, confidence and elegance.
+                </p>
+            </div>
+
+            <div class="hero-visual">
+                <div class="image-frame">
+                    <img
+                        src="images/glam-haven-hero.jpg"
+                        alt="Beautiful braided hairstyle at Glam Haven"
+                        class="hero-photo"
+                    >
+                </div>
+
+                <div class="floating-text">
+                    <span>Beauty</span>
+                    <p>Starts Here</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+
+    <section class="intro" id="about">
+        <div class="container intro-content">
+            <p class="eyebrow">WHO WE ARE</p>
+
+            <h2>Welcome to <span>Glam Haven</span></h2>
+
+            <p>
+                At Glam Haven Braiding Salon, we believe every woman
+                deserves to feel beautiful and confident.
+
+                Our goal is to provide professional braiding services,
+                beautiful hairstyles and an unforgettable experience.
+            </p>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-heading">
+                <p class="eyebrow">WHAT WE OFFER</p>
+                <h2>Our <span>Services</span></h2>
+                <p>
+                    Discover our available braiding styles and services.
+                    Select a category to explore the styles available.
+                </p>
+            </div>
+
+            <div class="service-grid" id="serviceGrid">
+                <p>Loading our services...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+
+    <section class="gallery" id="gallery">
+        <div class="container">
+            <div class="section-heading">
+                <p class="eyebrow">OUR WORK</p>
+                <h2>Style <span>Gallery</span></h2>
+                <p>Beautiful styles. Beautiful results.</p>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid">
+                <p class="gallery-loading">Loading our gallery...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY PREVIEW -->
+
+    <div
+        class="gallery-lightbox"
+        id="galleryLightbox"
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Gallery media preview">
+
+        <div class="gallery-lightbox-content">
+
+            <button
+                class="gallery-lightbox-nav gallery-lightbox-prev"
+                id="galleryLightboxPrev"
+                type="button"
+                aria-label="Previous item">
+                &#10094;
+            </button>
+
+            <button
+                class="gallery-lightbox-nav gallery-lightbox-next"
+                id="galleryLightboxNext"
+                type="button"
+                aria-label="Next item">
+                &#10095;
+            </button>
+
+            <button
+                class="gallery-lightbox-close"
+                id="galleryLightboxClose"
+                aria-label="Close preview"
+                type="button">
+                &times;
+            </button>
+
+            <img
+                id="galleryLightboxImage"
+                src=""
+                alt="Glam Haven hairstyle preview">
+
+            <video
+                id="galleryLightboxVideo"
+                controls
+                playsinline
+                preload="metadata"
+                hidden>
+            </video>
+
+            <p
+                class="gallery-lightbox-caption"
+                id="galleryLightboxCaption">
+            </p>
+
+        </div>
+    </div>
+
+    <!-- BOOKING -->
+
+    <section class="booking" id="booking">
+        <div class="container booking-content">
+            <p class="eyebrow">RESERVE YOUR EXPERIENCE</p>
+
+            <h2>Book Your Appointment</h2>
+
+            <p>
+                Choose your preferred hairstyle and appointment time.
+                We look forward to welcoming you to Glam Haven.
+            </p>
+
+            <p style="color:#d8b77e; margin-top:15px;">
+                Working Hours: Monday – Saturday, 7:00 AM – 7:00 PM
+                <br>
+                Sunday: Closed
+                <br>
+                <span>Appointments must be booked at least 2 hours in advance.</span>
+            </p>
+
+            <form id="bookingForm" class="booking-form">
+
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerEmail">Email Address</label>
+                    <input type="email" id="customerEmail" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number</label>
+                    <input type="tel" id="customerPhone" placeholder="Enter your phone number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingService">Choose a Service</label>
+                    <select id="bookingService" required>
+                        <option value="">Loading services...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingDate">Preferred Date</label>
+                    <input type="date" id="bookingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingTime">Available Appointment Times</label>
+                    <select id="bookingTime" required disabled>
+                        <option value="">Select a date and service first</option>
+                    </select>
+
+                    <small id="availabilityMessage">
+                        Choose your preferred date and service to see available times.
+                    </small>
+                </div>
+
+                <button type="submit" class="primary-button" id="bookingSubmit" disabled>
+                    Submit Booking Request
+                </button>
+
+                <p id="bookingMessage" role="status"></p>
+
+            </form>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+
+    <section class="contact" id="contact">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">GET IN TOUCH</p>
+                <h2>Contact <span>Us</span></h2>
+                <p>
+                    We would love to hear from you.
+                    Visit us or get in touch today.
+                </p>
+            </div>
+
+            <div class="contact-grid">
+
+                <div>
+                    <h3>Visit Our Salon</h3>
+
+                    <p>
+                        166 Daniel Webster Highway, Suite 9,
+                        Nashua, NH 03060, USA
+                    </p>
+
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&query=166+Daniel+Webster+Highway+Suite+9+Nashua+NH+03060+USA"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="primary-button"
+                        style="display:inline-block; margin-top:15px;"
+                    >
+                        Get Directions
+                    </a>
+                </div>
+
+                <div>
+                    <h3>Contact Information</h3>
+
+                    <p>
+                        Phone:
+                        <a href="tel:+16035214327">
+                            +1 (603) 521-4327
+                        </a>
+                    </p>
+
+                    <p>
+                        Email:
+                        <a href="mailto:glamhavenbraids@icloud.com">
+                            glamhavenbraids@icloud.com
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="salon-map">
+                <iframe
+                    src="https://www.google.com/maps?q=166+Daniel+Webster+Highway+Suite+9+Nashua+NH+03060+USA&output=embed"
+                    width="100%"
+                    height="400"
+                    style="border:0;"
+                    allowfullscreen
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="Glam Haven Braiding Salon location map">
+                </iframe>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>© <span id="year"></span> Glam Haven Braiding Salon.</p>
+            <p>Beauty Begins With Beautiful Braids.</p>
+        </div>
+    </footer>
+
+    <!-- WEBSITE JAVASCRIPT -->
+
+    <script>
+        const SUPABASE_URL =
+            "https://bprkjserdzttcucuwdsz.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_RzNx-xmB4hlit61D0TZ-Ew_xNQYQ-IC";
+
+        const SALON_WHATSAPP = "16035214327";
+        const SALON_TIME_ZONE = "America/New_York";
+
+        const OPENING_TIME = 7 * 60;
+        const CLOSING_TIME = 19 * 60;
+        const SLOT_INTERVAL = 30;
+        const MIN_ADVANCE_MINUTES = 120;
+
+        const CATEGORY_ORDER = [
+            "Crochet Braids",
+            "Feed-In Braids",
+            "Kids 12 and Under",
+            "Knotless / Box Braids",
+            "Knotless Goddess Braids",
+            "Loc Extensions",
+            "Natural Hair",
+            "Sew-In Extensions",
+            "Take-Down / Wash Services",
+            "Installations"
+        ];
+
+        const serviceGrid = document.getElementById("serviceGrid");
+        const galleryGrid = document.getElementById("galleryGrid");
+        const bookingForm = document.getElementById("bookingForm");
+        const bookingService = document.getElementById("bookingService");
+        const bookingMessage = document.getElementById("bookingMessage");
+        const bookingSubmit = document.getElementById("bookingSubmit");
+        const bookingDateInput = document.getElementById("bookingDate");
+        const bookingTimeInput = document.getElementById("bookingTime");
+        const availabilityMessage = document.getElementById("availabilityMessage");
+
+        // GALLERY ELEMENTS
+
+        const galleryLightbox =
+            document.getElementById("galleryLightbox");
+
+        const galleryLightboxImage =
+            document.getElementById("galleryLightboxImage");
+
+        const galleryLightboxVideo =
+            document.getElementById("galleryLightboxVideo");
+
+        const galleryLightboxCaption =
+            document.getElementById("galleryLightboxCaption");
+
+        const galleryLightboxClose =
+            document.getElementById("galleryLightboxClose");
+
+        const galleryLightboxPrev =
+            document.getElementById("galleryLightboxPrev");
+
+        const galleryLightboxNext =
+            document.getElementById("galleryLightboxNext");
+
+        let availableServices = [];
+        let availabilityRequestId = 0;
+        let previousFocusedElement = null;
+
+        let galleryPhotos = [];
+        let currentGalleryIndex = 0;
+
+        function supabaseHeaders() {
+            return {
+                "apikey": SUPABASE_KEY,
+                "Authorization": `Bearer ${SUPABASE_KEY}`
+            };
+        }
+
+        // GALLERY PREVIEW
+
+        function displayGalleryPhoto() {
+            const photo = galleryPhotos[currentGalleryIndex];
+
+            if (!photo) return;
+
+            galleryLightboxCaption.textContent =
+                photo.title || "Glam Haven";
+
+            if (photo.media_type === "video") {
+                galleryLightboxImage.hidden = true;
+                galleryLightboxImage.src = "";
+
+                galleryLightboxVideo.pause();
+                galleryLightboxVideo.removeAttribute("src");
+
+                galleryLightboxVideo.src = photo.video_url || "";
+                galleryLightboxVideo.hidden = false;
+                galleryLightboxVideo.load();
+
+            } else {
+                galleryLightboxVideo.pause();
+                galleryLightboxVideo.removeAttribute("src");
+                galleryLightboxVideo.load();
+                galleryLightboxVideo.hidden = true;
+
+                galleryLightboxImage.src = photo.image_url || "";
+                galleryLightboxImage.alt =
+                    photo.title || "Glam Haven hairstyle";
+                galleryLightboxImage.hidden = false;
+            }
+        }
+
+        function openGalleryPreview(index) {
+            if (!galleryPhotos.length) return;
+
+            previousFocusedElement = document.activeElement;
+            currentGalleryIndex = index;
+
+            displayGalleryPhoto();
+
+            galleryLightbox.classList.add("active");
+            galleryLightbox.setAttribute("aria-hidden", "false");
+
+            document.body.style.overflow = "hidden";
+            galleryLightboxClose.focus();
+        }
+
+        function showNextGalleryPhoto() {
+            if (!galleryPhotos.length) return;
+
+            currentGalleryIndex =
+                (currentGalleryIndex + 1) % galleryPhotos.length;
+
+            displayGalleryPhoto();
+        }
+
+        function showPreviousGalleryPhoto() {
+            if (!galleryPhotos.length) return;
+
+            currentGalleryIndex =
+                (currentGalleryIndex - 1 + galleryPhotos.length) %
+                galleryPhotos.length;
+
+            displayGalleryPhoto();
+        }
+
+        function closeGalleryPreview() {
+            galleryLightbox.classList.remove("active");
+            galleryLightbox.setAttribute("aria-hidden", "true");
+
+            galleryLightboxVideo.pause();
+            galleryLightboxVideo.removeAttribute("src");
+            galleryLightboxVideo.load();
+            galleryLightboxVideo.hidden = true;
+
+            galleryLightboxImage.src = "";
+            galleryLightboxImage.hidden = false;
+
+            document.body.style.overflow = "";
+
+            if (
+                previousFocusedElement &&
+                typeof previousFocusedElement.focus === "function"
+            ) {
+                previousFocusedElement.focus();
+            }
+        }
+
+        galleryLightboxClose.addEventListener(
+            "click",
+            closeGalleryPreview
+        );
+
+        galleryLightboxNext.addEventListener(
+            "click",
+            showNextGalleryPhoto
+        );
+
+        galleryLightboxPrev.addEventListener(
+            "click",
+            showPreviousGalleryPhoto
+        );
+
+        galleryLightbox.addEventListener("click", function(event) {
+            if (event.target === galleryLightbox) {
+                closeGalleryPreview();
+            }
+        });
+
+        document.addEventListener("keydown", function(event) {
+            if (!galleryLightbox.classList.contains("active")) return;
+
+            if (event.key === "Escape") {
+                closeGalleryPreview();
+            }
+
+            if (event.key === "ArrowRight") {
+                showNextGalleryPhoto();
+            }
+
+            if (event.key === "ArrowLeft") {
+                showPreviousGalleryPhoto();
+            }
+        });
+
+        // LOAD GALLERY FROM SUPABASE
+
+        async function loadGallery() {
+            galleryGrid.innerHTML =
+                '<p class="gallery-loading">Loading our gallery...</p>';
+
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/gallery?select=id,title,image_url,video_url,media_type&is_active=eq.true&order=created_at.desc`,
+                    {
+                        headers: supabaseHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+
+                    console.error("Gallery loading error:", errorData);
+
+                    throw new Error(
+                        errorData.message || "Unable to load gallery."
+                    );
+                }
+
+                const photos = await response.json();
+
+                galleryPhotos = photos;
+                galleryGrid.innerHTML = "";
+
+                if (!photos.length) {
+                    galleryGrid.innerHTML =
+                        '<p class="gallery-empty">Our beautiful hairstyles will be displayed here soon. Please check back later!</p>';
+                    return;
+                }
+
+                photos.forEach((photo, index) => {
+                    const item = document.createElement("div");
+
+                    item.className = "gallery-item";
+                    item.setAttribute("role", "button");
+                    item.setAttribute("tabindex", "0");
+
+                    item.setAttribute(
+                        "aria-label",
+                        `View ${photo.title || "Glam Haven hairstyle"}`
+                    );
+
+                    let mediaElement;
+
+                    if (photo.media_type === "video") {
+                        mediaElement = document.createElement("video");
+
+                        mediaElement.src = photo.video_url || "";
+                        mediaElement.muted = true;
+                        mediaElement.playsInline = true;
+                        mediaElement.preload = "metadata";
+
+                        mediaElement.onerror = function() {
+                            console.error(
+                                "Gallery video failed to load:",
+                                photo.video_url
+                            );
+                        };
+
+                        const videoLabel = document.createElement("span");
+                        videoLabel.className = "gallery-video-label";
+                        videoLabel.textContent = "VIDEO";
+
+                        item.appendChild(videoLabel);
+
+                    } else {
+                        mediaElement = document.createElement("img");
+
+                        mediaElement.src = photo.image_url || "";
+                        mediaElement.alt =
+                            photo.title || "Glam Haven hairstyle";
+
+                        mediaElement.loading = "lazy";
+
+                        mediaElement.onerror = function() {
+                            mediaElement.alt = "Image temporarily unavailable";
+
+                            console.error(
+                                "Gallery image failed to load:",
+                                photo.image_url
+                            );
+                        };
+                    }
+
+                    const caption = document.createElement("div");
+
+                    caption.className = "gallery-caption";
+                    caption.textContent = photo.title || "Glam Haven";
+
+                    function showPhoto() {
+                        openGalleryPreview(index);
+                    }
+
+                    item.addEventListener("click", showPhoto);
+
+                    item.addEventListener("keydown", function(event) {
+                        if (
+                            event.key === "Enter" ||
+                            event.key === " "
+                        ) {
+                            event.preventDefault();
+                            showPhoto();
+                        }
+                    });
+
+                    item.append(mediaElement, caption);
+                    galleryGrid.appendChild(item);
+                });
+
+                console.log("Gallery loaded successfully.");
+
+            } catch (error) {
+                console.error("Gallery error:", error);
+
+                galleryGrid.innerHTML =
+                    '<p class="gallery-error">We could not load our gallery right now. Please try again later.</p>';
+            }
+        }
+
+        // SALON DATE AND TIME FUNCTIONS
+
+        function getSalonToday() {
+            const parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: SALON_TIME_ZONE,
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).formatToParts(new Date());
+
+            const values = {};
+
+            parts.forEach(part => {
+                values[part.type] = part.value;
+            });
+
+            return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        bookingDateInput.min = getSalonToday();
+
+        function salonTimeToUTC(date, time) {
+            const [year, month, day] = date.split("-").map(Number);
+            const [hour, minute] = time.split(":").map(Number);
+
+            const target = Date.UTC(year, month - 1, day, hour, minute);
+            let guess = target;
+
+            for (let i = 0; i < 4; i++) {
+                const parts = new Intl.DateTimeFormat("en-US", {
+                    timeZone: SALON_TIME_ZONE,
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23"
+                }).formatToParts(new Date(guess));
+
+                const values = {};
+
+                parts.forEach(part => {
+                    values[part.type] = Number(part.value);
+                });
+
+                const representedTime = Date.UTC(
+                    values.year,
+                    values.month - 1,
+                    values.day,
+                    values.hour,
+                    values.minute
+                );
+
+                guess += target - representedTime;
+            }
+
+            const result = new Date(guess);
+
+            const check = new Intl.DateTimeFormat("en-US", {
+                timeZone: SALON_TIME_ZONE,
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(result);
+
+            const checkValues = {};
+
+            check.forEach(part => {
+                checkValues[part.type] = Number(part.value);
+            });
+
+            if (
+                checkValues.year !== year ||
+                checkValues.month !== month ||
+                checkValues.day !== day ||
+                checkValues.hour !== hour ||
+                checkValues.minute !== minute
+            ) {
+                throw new Error(
+                    "This time is invalid because of a daylight-saving time change. Please choose another time."
+                );
+            }
+
+            return result;
+        }
+
+        function isSunday(date) {
+            return new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
+        }
+
+        function formatTimeLabel(hour, minute) {
+            const date = new Date(Date.UTC(2000, 0, 1, hour, minute));
+
+            return date.toLocaleTimeString("en-US", {
+                timeZone: "UTC",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true
+            });
+        }
+
+        function resetTimeOptions(message) {
+            bookingTimeInput.innerHTML = "";
+
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = message;
+
+            bookingTimeInput.appendChild(option);
+            bookingTimeInput.disabled = true;
+        }
+
+        // CHECK AVAILABLE APPOINTMENT TIMES
+
+        async function loadAvailableTimes() {
+            const requestId = ++availabilityRequestId;
+            const selectedDate = bookingDateInput.value;
+            const selectedServiceId = bookingService.value;
+
+            resetTimeOptions("Checking available times...");
+
+            if (!selectedDate || !selectedServiceId) {
+                resetTimeOptions("Select a date and service first");
+
+                availabilityMessage.textContent =
+                    "Choose your preferred date and service to see available times.";
+
+                return;
+            }
+
+            if (isSunday(selectedDate)) {
+                resetTimeOptions("Salon closed on Sundays");
+
+                availabilityMessage.textContent =
+                    "Glam Haven is closed on Sundays. Please choose Monday to Saturday.";
+
+                return;
+            }
+
+            const selectedService = availableServices.find(
+                service => service.id === selectedServiceId
+            );
+
+            if (!selectedService) {
+                resetTimeOptions("Service unavailable");
+                availabilityMessage.textContent =
+                    "Please select a valid service.";
+                return;
+            }
+
+            const duration = Number(selectedService.duration_minutes);
+
+            if (!Number.isFinite(duration) || duration <= 0) {
+                resetTimeOptions("Invalid service duration");
+                availabilityMessage.textContent =
+                    "This service has an invalid duration.";
+                return;
+            }
+
+            availabilityMessage.textContent =
+                "Checking existing appointments...";
+
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/rpc/get_glam_haven_busy_times`,
+                    {
+                        method: "POST",
+                        headers: {
+                            ...supabaseHeaders(),
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            p_date: selectedDate
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+
+                    console.error("Availability error:", errorData);
+
+                    throw new Error(
+                        errorData.message ||
+                        "Unable to check appointment availability."
+                    );
+                }
+
+                const busyAppointments = await response.json();
+
+                if (requestId !== availabilityRequestId) {
+                    return;
+                }
+
+                const availableSlots = [];
+
+                const minimumBookingTime =
+                    Date.now() + MIN_ADVANCE_MINUTES * 60 * 1000;
+
+                for (
+                    let startMinutes = OPENING_TIME;
+                    startMinutes + duration <= CLOSING_TIME;
+                    startMinutes += SLOT_INTERVAL
+                ) {
+                    const hour = Math.floor(startMinutes / 60);
+                    const minute = startMinutes % 60;
+
+                    const timeValue =
+                        `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+
+                    let startTime;
+                    let endTime;
+
+                    try {
+                        startTime = salonTimeToUTC(selectedDate, timeValue);
+                        endTime = new Date(
+                            startTime.getTime() + duration * 60000
+                        );
+                    } catch (error) {
+                        continue;
+                    }
+
+                    if (startTime.getTime() < minimumBookingTime) {
+                        continue;
+                    }
+
+                    const isBooked = busyAppointments.some(appointment => {
+                        const busyStart =
+                            new Date(appointment.busy_start).getTime();
+
+                        const busyEnd =
+                            new Date(appointment.busy_end).getTime();
+
+                        return (
+                            startTime.getTime() < busyEnd &&
+                            endTime.getTime() > busyStart
+                        );
+                    });
+
+                    if (!isBooked) {
+                        availableSlots.push({
+                            value: timeValue,
+                            label: formatTimeLabel(hour, minute)
+                        });
+                    }
+                }
+
+                if (availableSlots.length === 0) {
+                    resetTimeOptions("No available times");
+
+                    availabilityMessage.textContent =
+                        "No appointment times meet the availability requirements for this date. Remember, bookings must be made at least 2 hours ahead. Please choose another date.";
+
+                    return;
+                }
+
+                bookingTimeInput.innerHTML =
+                    '<option value="">Select an available time</option>';
+
+                availableSlots.forEach(slot => {
+                    const option = document.createElement("option");
+                    option.value = slot.value;
+                    option.textContent = slot.label;
+
+                    bookingTimeInput.appendChild(option);
+                });
+
+                bookingTimeInput.disabled = false;
+
+                availabilityMessage.textContent =
+                    `${availableSlots.length} appointment times available. Appointments must be booked at least 2 hours ahead.`;
+
+            } catch (error) {
+                console.error(error);
+
+                if (requestId !== availabilityRequestId) {
+                    return;
+                }
+
+                resetTimeOptions("Availability unavailable");
+
+                availabilityMessage.textContent =
+                    "We couldn't check availability. Please try again later.";
+            }
+        }
+
+        // SERVICE IMAGES
+
+        function createServiceImage(service) {
+            const imageWrapper = document.createElement("div");
+            imageWrapper.className = "service-image-wrapper";
+
+            const imagePlaceholder = document.createElement("div");
+            imagePlaceholder.className = "service-image-placeholder";
+            imagePlaceholder.textContent = "GLAM HAVEN";
+
+            if (service.image_url) {
+                const image = document.createElement("img");
+
+                image.src = service.image_url;
+                image.alt = service.name;
+                image.className = "service-image";
+                image.loading = "lazy";
+
+                image.onerror = function() {
+                    image.remove();
+                    imagePlaceholder.textContent = "Image unavailable";
+
+                    if (!imagePlaceholder.parentElement) {
+                        imageWrapper.appendChild(imagePlaceholder);
+                    }
+
+                    console.error(
+                        "Service image failed to load:",
+                        service.name,
+                        service.image_url
+                    );
+                };
+
+                imageWrapper.appendChild(image);
+
+            } else {
+                imagePlaceholder.textContent = "Image coming soon";
+                imageWrapper.appendChild(imagePlaceholder);
+            }
+
+            return imageWrapper;
+        }
+
+        // DISPLAY SERVICES
+
+        function displayServices(services) {
+            serviceGrid.innerHTML = "";
+
+            if (services.length === 0) {
+                serviceGrid.textContent =
+                    "Our services will be available soon.";
+                return;
+            }
+
+            const groupedServices = {};
+
+            services.forEach(service => {
+                const category = service.category || "Other Services";
+
+                if (!groupedServices[category]) {
+                    groupedServices[category] = [];
+                }
+
+                groupedServices[category].push(service);
+            });
+
+            const categories = [
+                ...CATEGORY_ORDER.filter(
+                    category => groupedServices[category]
+                ),
+                ...Object.keys(groupedServices).filter(
+                    category => !CATEGORY_ORDER.includes(category)
+                )
+            ];
+
+            let serviceNumber = 1;
+
+            categories.forEach(category => {
+                const categorySection = document.createElement("details");
+                categorySection.className = "service-category";
+
+                const heading = document.createElement("summary");
+                heading.className = "service-category-title";
+
+                const title = document.createElement("span");
+                title.textContent = category;
+
+                const count = document.createElement("span");
+                count.className = "service-category-count";
+
+                count.textContent =
+                    `${groupedServices[category].length} ${
+                        groupedServices[category].length === 1
+                            ? "style"
+                            : "styles"
+                    }`;
+
+                heading.append(title, count);
+
+                const categoryContent = document.createElement("div");
+                categoryContent.className = "service-category-content";
+
+                groupedServices[category].forEach(service => {
+                    const card = document.createElement("article");
+                    card.className = "service-card";
+
+                    const number = document.createElement("div");
+                    number.className = "service-number";
+                    number.textContent =
+                        String(serviceNumber).padStart(2, "0");
+
+                    const serviceImage = createServiceImage(service);
+
+                    const serviceTitle = document.createElement("h3");
+                    serviceTitle.textContent = service.name;
+
+                    const description = document.createElement("p");
+                    description.textContent =
+                        service.description ||
+                        "Beautifully styled by Glam Haven.";
+
+                    const duration = document.createElement("p");
+                    duration.className = "service-duration";
+                    duration.textContent =
+                        `${service.duration_minutes} minutes`;
+
+                    card.append(
+                        number,
+                        serviceImage,
+                        serviceTitle,
+                        description,
+                        duration
+                    );
+
+                    categoryContent.appendChild(card);
+                    serviceNumber++;
+                });
+
+                categorySection.append(heading, categoryContent);
+                serviceGrid.appendChild(categorySection);
+            });
+        }
+
+        // LOAD SERVICES
+
+        async function loadServices() {
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/services?select=id,name,category,description,duration_minutes,image_url&is_active=eq.true&order=created_at.asc`,
+                    {
+                        headers: supabaseHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load services.");
+                }
+
+                const services = await response.json();
+                availableServices = services;
+
+                displayServices(services);
+
+                bookingService.innerHTML =
+                    '<option value="">Select a service</option>';
+
+                services.forEach(service => {
+                    const option = document.createElement("option");
+
+                    option.value = service.id;
+                    option.textContent = service.name;
+
+                    bookingService.appendChild(option);
+                });
+
+                bookingSubmit.disabled = services.length === 0;
+
+                await loadAvailableTimes();
+
+            } catch (error) {
+                console.error("Service loading error:", error);
+
+                serviceGrid.textContent =
+                    "Unable to load services. Please try again later.";
+
+                bookingService.innerHTML =
+                    '<option value="">Services unavailable</option>';
+
+                resetTimeOptions("Services unavailable");
+                bookingSubmit.disabled = true;
+
+                bookingMessage.textContent =
+                    "Booking is temporarily unavailable.";
+            }
+        }
+
+        bookingDateInput.addEventListener("change", loadAvailableTimes);
+        bookingService.addEventListener("change", loadAvailableTimes);
+
+        // VALIDATE WORKING HOURS
+
+        function validateWorkingHours(date, time, duration) {
+            if (!date || !time) {
+                throw new Error(
+                    "Please select your preferred date and time."
+                );
+            }
+
+            if (isSunday(date)) {
+                throw new Error(
+                    "Glam Haven is closed on Sundays. Please select Monday to Saturday."
+                );
+            }
+
+            const [hour, minute] = time.split(":").map(Number);
+            const startMinutes = hour * 60 + minute;
+            const endMinutes = startMinutes + duration;
+
+            if (startMinutes < OPENING_TIME) {
+                throw new Error(
+                    "Appointments cannot start before 7:00 AM."
+                );
+            }
+
+            if (endMinutes > CLOSING_TIME) {
+                throw new Error(
+                    "This appointment will extend beyond our 7:00 PM closing time. Please choose an earlier time."
+                );
+            }
+        }
+
+        // WHATSAPP BOOKING MESSAGE
+
+        function createWhatsAppMessage(details) {
+            return `Hello Glam Haven!
+
+I have submitted an appointment request through your website.
+
+CUSTOMER DETAILS
+Name: ${details.name}
+Phone: ${details.phone}
+Email: ${details.email}
+
+APPOINTMENT DETAILS
+Service: ${details.service}
+Date: ${details.date}
+Time: ${details.time}
+Duration: ${details.duration} minutes
+
+Booking Status: Pending Confirmation
+
+Please contact me to confirm my appointment.
+
+Thank you!`;
+        }
+
+        // SUBMIT BOOKING AND OPEN WHATSAPP
+
+        bookingForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            bookingMessage.textContent = "";
+            bookingSubmit.disabled = true;
+            bookingSubmit.textContent = "Submitting...";
+
+            // Open a blank tab immediately during the user's click.
+            // This helps prevent popup blockers from stopping WhatsApp.
+
+            let whatsappWindow = window.open("about:blank", "_blank");
+
+            try {
+                const customerName =
+                    document.getElementById("customerName").value.trim();
+
+                const customerEmail =
+                    document.getElementById("customerEmail").value.trim();
+
+                const customerPhone =
+                    document.getElementById("customerPhone").value.trim();
+
+                const serviceId = bookingService.value;
+                const bookingDate = bookingDateInput.value;
+                const bookingTime = bookingTimeInput.value;
+
+                const selectedService = availableServices.find(
+                    service => service.id === serviceId
+                );
+
+                if (!selectedService) {
+                    throw new Error("Please select a valid service.");
+                }
+
+                if (!bookingTime) {
+                    throw new Error(
+                        "Please select an available appointment time."
+                    );
+                }
+
+                const duration =
+                    Number(selectedService.duration_minutes);
+
+                if (!Number.isFinite(duration) || duration <= 0) {
+                    throw new Error(
+                        "This service has an invalid duration."
+                    );
+                }
+
+                validateWorkingHours(
+                    bookingDate,
+                    bookingTime,
+                    duration
+                );
+
+                const startTime = salonTimeToUTC(
+                    bookingDate,
+                    bookingTime
+                );
+
+                const minimumBookingTime =
+                    Date.now() + MIN_ADVANCE_MINUTES * 60 * 1000;
+
+                if (startTime.getTime() < minimumBookingTime) {
+                    throw new Error(
+                        "Please book at least 2 hours before your appointment. Select a later available time."
+                    );
+                }
+
+                const endTime = new Date(
+                    startTime.getTime() + duration * 60000
+                );
+
+                const appointment = {
+                    service_id: serviceId,
+                    customer_name: customerName,
+                    customer_email: customerEmail,
+                    customer_phone: customerPhone,
+                    starts_at: startTime.toISOString(),
+                    ends_at: endTime.toISOString(),
+                    status: "pending"
+                };
+
+                // SAVE THE BOOKING IN SUPABASE FIRST
+
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/appointments`,
+                    {
+                        method: "POST",
+                        headers: {
+                            ...supabaseHeaders(),
+                            "Content-Type": "application/json",
+                            "Prefer": "return=minimal"
+                        },
+                        body: JSON.stringify(appointment)
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+
+                    console.error("Booking error:", errorData);
+
+                    if (
+                        errorData.code === "23P01" ||
+                        errorData.code === "23505"
+                    ) {
+                        throw new Error(
+                            "This appointment time has just been booked. Please select another available time."
+                        );
+                    }
+
+                    if (
+                        errorData.message &&
+                        errorData.message.includes("2 hours")
+                    ) {
+                        throw new Error(
+                            "Appointments must be booked at least 2 hours in advance. Please select a later time."
+                        );
+                    }
+
+                    throw new Error(
+                        errorData.message ||
+                        "Your booking could not be submitted."
+                    );
+                }
+
+                // FORMAT THE APPOINTMENT DETAILS
+
+                const [hour, minute] =
+                    bookingTime.split(":").map(Number);
+
+                const formattedTime =
+                    formatTimeLabel(hour, minute);
+
+                const formattedDate = new Date(
+                    `${bookingDate}T12:00:00Z`
+                ).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    timeZone: "UTC"
+                });
+
+                // CREATE WHATSAPP MESSAGE
+
+                const message = createWhatsAppMessage({
+                    name: customerName,
+                    phone: customerPhone,
+                    email: customerEmail,
+                    service: selectedService.name,
+                    date: formattedDate,
+                    time: formattedTime,
+                    duration: duration
+                });
+
+                const whatsappURL =
+                    `https://wa.me/${SALON_WHATSAPP}?text=${encodeURIComponent(message)}`;
+
+                // OPEN WHATSAPP
+
+                bookingMessage.textContent =
+                    "Your booking has been saved successfully! WhatsApp is opening so you can send your appointment details to Glam Haven.";
+
+                if (whatsappWindow && !whatsappWindow.closed) {
+                    whatsappWindow.location.href = whatsappURL;
+                } else {
+                    const whatsappLink =
+                        document.createElement("a");
+
+                    whatsappLink.href = whatsappURL;
+                    whatsappLink.target = "_blank";
+                    whatsappLink.rel = "noopener noreferrer";
+                    whatsappLink.textContent =
+                        "Click here to send your booking through WhatsApp";
+
+                    whatsappLink.style.display = "block";
+                    whatsappLink.style.marginTop = "12px";
+                    whatsappLink.style.color = "#c49a45";
+                    whatsappLink.style.fontWeight = "bold";
+
+                    bookingMessage.appendChild(whatsappLink);
+                }
+
+                // RESET BOOKING FORM
+
+                bookingForm.reset();
+
+                resetTimeOptions(
+                    "Select a date and service first"
+                );
+
+                availabilityMessage.textContent =
+                    "Choose your preferred date and service to see available times.";
+
+            } catch (error) {
+                console.error(error);
+
+                if (whatsappWindow && !whatsappWindow.closed) {
+                    whatsappWindow.close();
+                }
+
+                bookingMessage.textContent =
+                    error.message ||
+                    "Something went wrong. Please try again.";
+
+            } finally {
+                bookingSubmit.disabled =
+                    availableServices.length === 0;
+
+                bookingSubmit.textContent =
+                    "Submit Booking Request";
+            }
+        });
+
+        // LOAD WEBSITE CONTENT
+
+        loadServices();
+        loadGallery();
+
+    </script>
+
+    <!-- MOBILE NAVIGATION AND FOOTER -->
+
+    <script src="script.js"></script>
+
+</body>
+</html>
