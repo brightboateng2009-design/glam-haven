@@ -11,13 +11,12 @@
 :root {
     --black: #171717;
     --dark: #f5f2ec;
-    --gold: #c49a45;
+    --gold: #8a611d;
     --gold-light: #e0bd72;
     --cream: #f8f5ef;
     --white: #ffffff;
     --muted: #77736b;
 }
-
 html {
     scroll-behavior: smooth;
 }
